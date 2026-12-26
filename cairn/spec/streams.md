@@ -51,6 +51,15 @@ Every network reply SHALL be a `Result` over `NetError`, each request implementi
 - WHEN the host sees the timeout pass
 - THEN it answers `TimedOut`, having received the timeout with the request
 
+### Requirement: A host taking no timeout says so
+
+A host that reads under its own deadlines alone SHALL refuse a read asking a timeout, a zero one included, with `NetError::Failed` whose source is `NetTimeoutRefused`, nothing read and the stream as it was. A coroutine that can do without its timeout SHALL recognise that source alone before it reads again without one: any other failure is the stream's, whose next read could wait as long as the host does.
+
+#### Scenario: A timeout refused
+- GIVEN a host whose streams have one deadline of their own
+- WHEN a coroutine reads with a timeout
+- THEN the read fails with `NetError::Failed` whose source is `NetTimeoutRefused`, and a read asking none goes through
+
 ### Requirement: A refused request reads as a lost connection
 
 A stream request the pump refuses (`io_free::pump::Refused`) SHALL fail with `NetError::Failed`, its source `NetOutOfStep` for a stream out of step and `NetTooManyStreams` past the streams one run tracks, unseen by the host. The session SHALL close the stream and open a new one. `NetConnect`, `NetOpen`, `NetBind` and `NetClose` SHALL never be refused: a new stream is in step, and closing one is how a session recovers.

@@ -217,6 +217,22 @@ impl fmt::Display for NetTooManyStreams {
 
 impl Error for NetTooManyStreams {}
 
+/// A read refused for the timeout it asks, by a host that takes none.
+///
+/// The host answers it as [`NetError::Failed`]'s source, nothing read and
+/// the stream as it was: a coroutine that can do without the timeout asks
+/// [`NetAsk::read`], which waits as the host does.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct NetTimeoutRefused;
+
+impl fmt::Display for NetTimeoutRefused {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("The host takes no timeout on a read")
+    }
+}
+
+impl Error for NetTimeoutRefused {}
+
 /// What [`NetRead`] asks.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct NetReadParams {
@@ -230,7 +246,8 @@ pub struct NetReadParams {
 ///
 /// Past the timeout with no byte, the host answers [`NetError::TimedOut`]. A
 /// zero timeout takes only what already came, arming no timer: the buffer's
-/// unread bytes do not count, so a coroutine asking peeks first.
+/// unread bytes do not count, so a coroutine asking peeks first. A host
+/// taking no timeout refuses the read ([`NetTimeoutRefused`]).
 pub enum NetRead {}
 
 impl Request for NetRead {

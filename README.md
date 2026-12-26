@@ -2,7 +2,7 @@
 
 I/O-free network requests for Rust
 
-The network requests of [io-free](https://github.com/pimalaya/io-free) coroutines: streams to open, read, write, upgrade to TLS and close, datagram sockets, and the wait a push protocol loops on. A protocol written on them stays `no_std` and runtime-agnostic; a host performs them (io-net-std for std), or a layer answers them as a coroutine (io-socks, io-http).
+The network requests of [io-free](https://github.com/io-free/io-free) coroutines: streams to open, read, write, upgrade to TLS and close, datagram sockets, and the wait a push protocol loops on. A protocol written on them stays `no_std` and runtime-agnostic; a host performs them (io-net-std for std), or a layer answers them as a coroutine (io-socks, io-http).
 
 ```rust
 use io_free::{app, buffer::Handle, io::Io, run::Run, vocab::Yields};
